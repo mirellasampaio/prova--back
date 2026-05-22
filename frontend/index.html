@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>checklist</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="home-bg">
+
+<header>
+  <h1>CHECKLIST</h1>
+
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="temperatura.html">☀️</a>
+    <a href="tarefas.html"> 📝</a>
+  </nav>
+</header>
+
+<div class="container-tarefa">
+  <h2> 𝚃𝙰𝚁𝙴𝙵𝙰</h2>
+  <div id="lista"></div>
+</div>
+
+<script>
+async function carregar() {
+  const lista = document.getElementById("lista");
+
+  try {
+    const res = await fetch("http://localhost:3000/tarefas");
+    const tarefas = await res.json();
+
+    lista.innerHTML = "";
+
+    tarefas.forEach(t => {
+      lista.innerHTML += `
+        <div class="card">
+          ${t.imagem ? `<img src="${t.imagem}" />` : ""}
+          
+          <h3>${t.nome}</h3>
+          <p>${t.inicio} até ${t.fim}</p>
+          <p>${t.descricao}</p>
+
+          <button onclick="excluir(${t.id})">Excluir</button>
+        </div>
+      `;
+    });
+
+  } catch (erro) {
+    console.log(erro);
+  }
+}
+
+async function excluir(id) {
+  await fetch(`http://localhost:3000/tarefas/${id}`, {
+    method: "DELETE"
+  });
+
+  carregar();
+}
+
+carregar();
+</script>
+
+</body>
+</html>
